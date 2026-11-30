@@ -10,7 +10,9 @@ This project follows a modular production-style architecture and includes thresh
 
 The trained XGBoost pipeline is also served as a REST API.
 
-**Live API docs:** _(add the Render URL here after deployment, e.g. https://your-app.onrender.com/docs)_
+**Live API docs:** https://churn-api-thkp.onrender.com/docs
+
+_(Free tier: the first request after a while can take about 50 seconds while the service wakes up.)_
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -23,7 +25,7 @@ Decision threshold is **0.3** to favour recall (catching more churners).
 
 **Example request**
 ```bash
-curl -X POST https://your-app.onrender.com/predict \
+curl -X POST https://churn-api-thkp.onrender.com/predict \
   -H "Content-Type: application/json" \
   -d '{"gender":"Female","SeniorCitizen":0,"Partner":"No","Dependents":"No","tenure":2,"PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":95.5}'
 ```
