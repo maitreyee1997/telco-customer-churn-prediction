@@ -6,6 +6,64 @@ This project follows a modular production-style architecture and includes thresh
 
 ---
 
+# 🚀 REST API (FastAPI + Docker)
+
+The trained XGBoost pipeline is also served as a REST API.
+
+**Live API docs:** _(add the Render URL here after deployment, e.g. https://your-app.onrender.com/docs)_
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Service and model status |
+| POST | `/predict` | Churn probability, label, risk level and retention tips for one customer |
+| POST | `/predict/batch` | Same for up to 100 customers |
+
+Input is validated with Pydantic (allowed categories, value ranges, required fields); invalid requests return HTTP 422.
+Decision threshold is **0.3** to favour recall (catching more churners).
+
+**Example request**
+```bash
+curl -X POST https://your-app.onrender.com/predict \
+  -H "Content-Type: application/json" \
+  -d '{"gender":"Female","SeniorCitizen":0,"Partner":"No","Dependents":"No","tenure":2,"PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":95.5}'
+```
+
+**Example response**
+```json
+{
+  "churn_probability": 0.9219,
+  "prediction": "Churn",
+  "risk_level": "High",
+  "threshold": 0.3,
+  "retention_tips": ["Offer an annual contract with a 15-20% discount.", "..."]
+}
+```
+
+**Run locally**
+```bash
+pip install -r requirements-api.txt
+uvicorn api.main:app --reload
+# open http://127.0.0.1:8000/docs
+```
+
+**Run with Docker**
+```bash
+docker build -t churn-api .
+docker run -p 8000:8000 churn-api
+# open http://localhost:8000/docs
+```
+
+**Tests**
+```bash
+pip install pytest httpx
+python -m pytest tests
+```
+9 tests cover health check, valid predictions, risk ordering, optional fields, invalid categories, missing fields, negative values and batch limits.
+
+**Deployment:** Docker image deployed on Render (free tier). The free instance sleeps after 15 minutes of inactivity, so the first request can take about a minute.
+
+---
+
 # 🧠 Business Context
 
 Customer churn directly impacts company revenue.
@@ -57,8 +115,14 @@ telco-customer-churn/
 │   ├── train.py
 │   ├── predict.py
 │   └── utils.py
-├── app.py
+├── api/
+│   └── main.py          # FastAPI service
+├── tests/
+│   └── test_api.py      # API tests
+├── application.py       # Streamlit app
+├── Dockerfile
 ├── requirements.txt
+├── requirements-api.txt
 └── README.md
 ```
 
